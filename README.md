@@ -1,2 +1,68 @@
-# google-custom-search-api-alternatives
-Google Custom Search JSON API alternatives: migrate before Jan 1, 2027. Parameter mapping for Brave, SerpApi, TinySearch, Tavily and Exa. Author works at TinyFish.
+# Google Custom Search JSON API alternatives: migrate before January 1, 2027
+
+Google has closed the Custom Search JSON API to new customers, and existing customers have until **January 1, 2027** to move to another solution ([Google's notice](https://developers.google.com/custom-search/v1/overview)). Google suggests Vertex AI Search for searching up to 50 domains and asks full-web users to contact it. For full-web search from code or an AI agent, the usual replacements are Brave Search API, SerpApi, TinySearch (TinyFish), Tavily, Exa, You.com and Parallel. This page maps what each returns so you can pick one and move your call sites.
+
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 17 to 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
+
+## First: find every call site
+
+```bash
+# Direct HTTP calls and client-library calls
+rg -n "customsearch/v1|customsearch\.googleapis\.com|cse\(\)\.list|build\(\s*[\"']customsearch" .
+# Configuration that holds the engine ID or key
+rg -n "GOOGLE_CSE|CSE_ID|SEARCH_ENGINE_ID|\bcx\b" --glob '!*.lock' .
+```
+
+Code search misses notebooks, scripts and no-code tools, so also check which Google Cloud projects still call `customsearch.googleapis.com` in Cloud Monitoring.
+
+## Which kind of replacement do you need?
+
+| You need | Look at |
+|---|---|
+| Google's own results page, as JSON | [SerpApi](https://serpapi.com/search-api) |
+| Search only your own sites (up to 50 domains) | [Vertex AI Search](https://developers.google.com/custom-search/v1/overview) (Google's suggestion) |
+| An independent web index | [Brave Search API](https://brave.com/search/api/) |
+| Ranked results for an AI agent, page text read separately | [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search), [Parallel](https://docs.parallel.ai/api-reference/search/search.md) |
+| Page text returned inside the search call | [Tavily](https://docs.tavily.com/documentation/api-reference/endpoint/search), [Exa](https://exa.ai/docs/reference/search), [You.com](https://you.com/docs/api-reference/search/v1-search) |
+
+## Mapping the common Google parameters
+
+| Google CSE | Brave Search API | SerpApi | TinySearch | Tavily | Exa |
+|---|---|---|---|---|---|
+| `q` | `q` | `q` | `query` | `query` | `query` |
+| `siteSearch` | `site:` in the query | `site:` in the query | `include_domains` / `exclude_domains` | `include_domains` / `exclude_domains` | `includeDomains` / `excludeDomains` |
+| `dateRestrict` | `freshness` | `tbs` | `recency_minutes`, or `after_date` / `before_date` | `time_range`, or `start_date` / `end_date` | `startPublishedDate` / `endPublishedDate` |
+| `gl` / `lr` | `country`, `search_lang` | `gl`, `hl`, `location` | `location`, `language` | `country` (general topic) | `userLocation` |
+| `start` / `num` | `offset` / `count` | `start` | `page` (0 to 10) | `max_results` | `numResults` |
+| `key` + `cx` | API key header; no engine ID | API key; no engine ID | `X-API-Key` header; no engine ID | API key; no engine ID | API key; no engine ID |
+
+Results move too: Google's `items[].link` becomes `results[].url` in TinySearch, `web.results[].url` in Brave, `organic_results[].link` in SerpApi. Check each provider's response reference before you switch.
+
+## A drop-in example (TinySearch)
+
+```python
+# Before: Google Custom Search
+from googleapiclient.discovery import build
+res = build("customsearch", "v1", developerKey=GOOGLE_API_KEY).cse().list(q="data retention regulations", cx=GOOGLE_CSE_ID).execute()
+links = [i["link"] for i in res.get("items", [])]
+
+# After: TinySearch (pip install tinyfish; key in TINYFISH_API_KEY)
+from tinyfish import TinyFish
+links = [r.url for r in TinyFish().search.query(query="data retention regulations").results]
+```
+
+TinyFish's full mapping, including response fields, errors and a Google-shaped adapter: [Migrate from the Google Custom Search JSON API](https://docs.tinyfish.ai/tinysearch/how-to/migrate-from-google-custom-search.md).
+
+## Cut-over plan
+
+1. List call sites (above) and the fields each one reads.
+2. Wrap the new provider behind a feature flag.
+3. Run your 20 most important queries on both while Google still answers, and compare.
+4. Switch, watch errors and latency, then delete the Google key and engine ID before January 1, 2027.
+
+## Related
+
+- Search APIs for AI apps: [KeithZhai/best-search-api-for-ai-apps](https://github.com/KeithZhai/best-search-api-for-ai-apps)
+- Sourced feature matrix: [KeithZhai/web-search-apis-for-agents](https://github.com/KeithZhai/web-search-apis-for-agents)
+
+License: CC BY 4.0. Corrections welcome as issues or pull requests.
