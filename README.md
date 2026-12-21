@@ -22,7 +22,7 @@ Code search misses notebooks, scripts and no-code tools, so also check which Goo
 | Google's own results page, as JSON | [SerpApi](https://serpapi.com/search-api) |
 | Search only your own sites (up to 50 domains) | [Vertex AI Search](https://developers.google.com/custom-search/v1/overview) (Google's suggestion) |
 | An independent web index | [Brave Search API](https://brave.com/search/api/) |
-| Ranked results for an AI agent, page text read separately | [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search), [Parallel](https://docs.parallel.ai/api-reference/search/search.md) |
+| Ranked results for an AI agent, page text optional or read separately | [TinySearch (TinyFish)](https://docs.tinyfish.ai/tinysearch/api/search), [Parallel](https://docs.parallel.ai/api-reference/search/search.md) |
 | Page text returned inside the search call | [Tavily](https://docs.tavily.com/documentation/api-reference/endpoint/search), [Exa](https://exa.ai/docs/reference/search), [You.com](https://you.com/docs/api-reference/search/v1-search) |
 
 ## Mapping the common Google parameters
