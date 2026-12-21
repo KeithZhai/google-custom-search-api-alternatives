@@ -2,7 +2,7 @@
 
 Google has closed the Custom Search JSON API to new customers, and existing customers have until **January 1, 2027** to move to another solution ([Google's notice](https://developers.google.com/custom-search/v1/overview)). Google suggests Vertex AI Search for searching up to 50 domains and asks full-web users to contact it. For full-web search from code or an AI agent, the usual replacements are Brave Search API, SerpApi, TinySearch (TinyFish), Tavily, Exa, You.com and Parallel. This page maps what each returns so you can pick one and move your call sites.
 
-> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 17 to 21, 2026. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 17 to 21, 2026; Google's notice re-read Dec 21. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
 
 ## First: find every call site
 
@@ -36,7 +36,17 @@ Code search misses notebooks, scripts and no-code tools, so also check which Goo
 | `start` / `num` | `offset` / `count` | `start` | `page` (0 to 10) | `max_results` | `numResults` |
 | `key` + `cx` | API key header; no engine ID | API key; no engine ID | `X-API-Key` header; no engine ID | API key; no engine ID | API key; no engine ID |
 
-Results move too: Google's `items[].link` becomes `results[].url` in TinySearch, `web.results[].url` in Brave, `organic_results[].link` in SerpApi. Check each provider's response reference before you switch.
+## Mapping the response fields
+
+| Google CSE (`items[]`) | Brave (`web.results[]`) | SerpApi (`organic_results[]`) | TinySearch (`results[]`) | Tavily (`results[]`) |
+|---|---|---|---|---|
+| `title` | `title` | `title` | `title` | `title` |
+| `link` | `url` | `link` | `url` | `url` |
+| `snippet` | `description` | `snippet` | `snippet` | `content` |
+| `displayLink` | (derive from `url`) | `displayed_link` | `site_name` | (derive from `url`) |
+| (rank = array index) | (array index) | `position` | `position` | `score` (relevance, not rank) |
+
+Sources: [Brave responses](https://api-dashboard.search.brave.com/app/documentation/web-search/responses), [SerpApi organic results](https://serpapi.com/organic-results), [TinySearch reference](https://docs.tinyfish.ai/tinysearch/api/search), [Tavily search reference](https://docs.tavily.com/documentation/api-reference/endpoint/search). If your code reads `pagemap` or `cse_image`, there is no one-to-one field; Tavily has optional `images`, SerpApi has `thumbnail`.
 
 ## A drop-in example (TinySearch)
 
@@ -52,6 +62,16 @@ links = [r.url for r in TinyFish().search.query(query="data retention regulation
 ```
 
 TinyFish's full mapping, including response fields, errors and a Google-shaped adapter: [Migrate from the Google Custom Search JSON API](https://docs.tinyfish.ai/tinysearch/how-to/migrate-from-google-custom-search.md).
+
+## FAQ
+
+**Is Google shutting the API down on January 1, 2027?** Google's page says the Custom Search JSON API is closed to new customers and existing customers have until January 1, 2027 to transition ([notice](https://developers.google.com/custom-search/v1/overview)). Plan for calls to stop working after that date.
+
+**What does Google recommend instead?** Vertex AI Search for searching up to 50 domains; for full-web search it asks you to contact Google.
+
+**Can I keep an engine ID (`cx`) with another provider?** No. None of the APIs above use an engine ID. Rebuild a site-restricted engine with domain filters (`include_domains` in TinySearch and Tavily, `includeDomains` in Exa) or a `site:` operator in the query (Brave, SerpApi).
+
+**My agent reads full pages after searching. What changes?** Tavily, Exa and You.com can return page text inside the search call. TinySearch has an optional `fetch` parameter, off by default, that adds page content to results ([OpenAPI spec](https://agent.tinyfish.ai/v1/openapi/search)); TinyFetch reads up to 10 URLs per call as a separate step.
 
 ## Cut-over plan
 
