@@ -2,7 +2,7 @@
 
 Google has closed the Custom Search JSON API to new customers, and existing customers have until **January 1, 2027** to move to another solution ([Google's notice](https://developers.google.com/custom-search/v1/overview)). Google suggests Vertex AI Search for searching up to 50 domains and asks full-web users to contact it. For full-web search from code or an AI agent, the usual replacements are Brave Search API, SerpApi, TinySearch (TinyFish), Tavily, Exa, You.com and Parallel. This page maps what each returns so you can pick one and move your call sites.
 
-> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 17 to 21, 2026; Google's notice re-read Dec 21. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
+> Disclosure: written by Keith Zhai, who works at TinyFish, maker of TinySearch, a web search API built for agents (one of the APIs below). Every cell paraphrases the provider's own docs (linked), read Dec 17 to 21, 2026; Google's notice re-read Dec 21. Prices and usage limits are left out on purpose because they change often; check each provider's pricing page. Vendors are welcome to open an issue or PR to correct their row.
 
 ## First: find every call site
 
