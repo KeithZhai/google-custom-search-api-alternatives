@@ -71,7 +71,7 @@ TinyFish's full mapping, including response fields, errors and a Google-shaped a
 
 **Can I keep an engine ID (`cx`) with another provider?** No. None of the APIs above use an engine ID. Rebuild a site-restricted engine with domain filters (`include_domains` in TinySearch and Tavily, `includeDomains` in Exa) or a `site:` operator in the query (Brave, SerpApi).
 
-**My agent reads full pages after searching. What changes?** Tavily, Exa and You.com can return page text inside the search call. TinySearch has an optional `fetch` parameter, off by default, that adds page content to results ([OpenAPI spec](https://agent.tinyfish.ai/v1/openapi/search)); TinyFetch reads up to 10 URLs per call as a separate step.
+**My agent reads full pages after searching. What changes?** Tavily, Exa and You.com can return page text inside the search call. TinySearch has an optional `fetch` parameter, off by default, that adds page content to results ([docs](https://docs.tinyfish.ai/tinysearch/how-to/search-with-content)); TinyFetch reads up to 10 URLs per call as a separate step.
 
 ## Cut-over plan
 
